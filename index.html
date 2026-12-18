@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ANIMONST</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #10151d;
+  color: white;
+  font-family: monospace;
+  overflow: hidden;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game {
+  width: 100%;
+  height: 100%;
+  max-width: 1100px;
+  max-height: 620px;
+  aspect-ratio: 16 / 9;
+  background: #203c35;
+  position: relative;
+  overflow: hidden;
+  border: 4px solid #526b5a;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+#titleScreen {
+  background: radial-gradient(ellipse at center, #376a52 0%, #142c2a 75%);
+}
+
+.logo {
+  font-size: clamp(38px, 9vw, 85px);
+  color: #f5d66b;
+  text-shadow: 4px 4px #794a29, 7px 7px #10151d;
+  letter-spacing: 5px;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #d1e8b0;
+  margin-bottom: 45px;
+  font-size: 14px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: min(70%, 280px);
+}
+
+button {
+  background: #f0d477;
+  color: #28352d;
+  border: 3px solid #fff0a4;
+  padding: 13px;
+  font-family: monospace;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+#gameScreen {
+  display: none;
+  background: #77a95c;
+  justify-content: flex-start;
+}
+
+.hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #182c26;
+  border: 2px solid #d7e9a4;
+  padding: 8px 12px;
+  z-index: 3;
+  font-size: 12px;
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 48%, #c9b77d 48%, #c9b77d 53%, transparent 53%),
+    linear-gradient(#78ad5e, #65994d);
+}
+
+.path {
+  position: absolute;
+  width: 24%;
+  height: 100%;
+  left: 38%;
+  background: #c7b17c;
+  border-left: 4px solid #ad9563;
+  border-right: 4px solid #ad9563;
+}
+
+.tree {
+  position: absolute;
+  width: 55px;
+  height: 65px;
+  background: #326d3b;
+  border: 5px solid #285533;
+  border-radius: 12px;
+}
+
+.tree::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 20px;
+  background: #805331;
+  left: 14px;
+  top: 50px;
+}
+
+#player {
+  position: absolute;
+  width: 28px;
+  height: 36px;
+  background: #e5b18a;
+  border: 3px solid #273c5c;
+  border-radius: 5px;
+  left: 50%;
+  top: 65%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+#player::before {
+  content: "";
+  position: absolute;
+  background: #24446b;
+  width: 28px;
+  height: 12px;
+  top: -5px;
+  left: -3px;
+  border-radius: 5px 5px 0 0;
+}
+
+#controls {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 45px);
+  gap: 4px;
+  z-index: 4;
+}
+
+#controls button {
+  padding: 0;
+  background: #243c37dd;
+  border: 2px solid white;
+  color: white;
+  touch-action: none;
+}
+
+#up { grid-column: 2; grid-row: 1; }
+#left { grid-column: 1; grid-row: 2; }
+#down { grid-column: 2; grid-row: 2; }
+#right { grid-column: 3; grid-row: 2; }
+
+#message {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: #182c26;
+  border: 2px solid white;
+  padding: 10px;
+  font-size: 11px;
+  max-width: 45%;
+  z-index: 3;
+}
+
+@media (orientation: portrait) {
+  #game {
+    width: 100vh;
+    height: 100vw;
+    max-width: none;
+    max-height: none;
+    transform: rotate(90deg);
+    flex-shrink: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+<div id="game">
+  <div id="titleScreen" class="screen">
+    <h1 class="logo">ANIMONST</h1>
+    <p class="subtitle">UMA NOVA AVENTURA EM ANIMORA</p>
+
+    <div class="menu">
+      <button onclick="newGame()">NOVO JOGO</button>
+      <button onclick="continueGame()">CONTINUAR</button>
+    </div>
+
+    <p style="position:absolute;bottom:15px;font-size:10px;color:#b8d4ae">
+      VERSÃO 1.0 — RECONSTRUÇÃO
+    </p>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div class="world">
+      <div class="path"></div>
+      <div class="tree" style="left:10%;top:15%"></div>
+      <div class="tree" style="left:22%;top:40%"></div>
+      <div class="tree" style="right:12%;top:20%"></div>
+      <div class="tree" style="right:24%;top:65%"></div>
+      <div id="player"></div>
+    </div>
+
+    <div class="hud">
+      <b>ANIMORA</b><br>
+      Santa Rosa
+    </div>
+
+    <div id="message">
+      Bem-vindo a Animora! Sua aventura está começando.
+    </div>
+
+    <div id="controls">
+      <button id="up" aria-label="Mover para cima">▲</button>
+      <button id="left" aria-label="Mover para a esquerda">◀</button>
+      <button id="down" aria-label="Mover para baixo">▼</button>
+      <button id="right" aria-label="Mover para a direita">▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const titleScreen = document.getElementById("titleScreen");
+const gameScreen = document.getElementById("gameScreen");
+const player = document.getElementById("player");
+
+let playerX = 50;
+let playerY = 65;
+let moving = null;
+let lastTime = 0;
+
+function newGame() {
+  playerX = 50;
+  playerY = 65;
+  saveGame();
+  openWorld();
+}
+
+function continueGame() {
+  const save = localStorage.getItem("animonst_save");
+
+  if (!save) {
+    alert("Nenhum jogo salvo encontrado!");
+    return;
+  }
+
+  try {
+    const data = JSON.parse(save);
+    if (!Number.isFinite(data.x) || !Number.isFinite(data.y)) {
+      throw new Error("Save inválido");
+    }
+
+    playerX = Math.max(3, Math.min(97, data.x));
+    playerY = Math.max(5, Math.min(95, data.y));
+  } catch {
+    alert("O jogo salvo está inválido!");
+    return;
+  }
+
+  openWorld();
+}
+
+function openWorld() {
+  titleScreen.style.display = "none";
+  gameScreen.style.display = "flex";
+  updatePlayer();
+}
+
+function updatePlayer() {
+  player.style.left = playerX + "%";
+  player.style.top = playerY + "%";
+}
+
+function saveGame() {
+  localStorage.setItem("animonst_save", JSON.stringify({
+    x: playerX,
+    y: playerY
+  }));
+}
+
+function move(direction) {
+  moving = direction;
+}
+
+function stop() {
+  moving = null;
+}
+
+const buttons = {
+  up: "up",
+  down: "down",
+  left: "left",
+  right: "right"
+};
+
+Object.keys(buttons).forEach(id => {
+  const button = document.getElementById(id);
+
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    move(buttons[id]);
+  });
+
+  button.addEventListener("pointerup", stop);
+  button.addEventListener("pointerleave", stop);
+  button.addEventListener("pointercancel", stop);
+});
+
+function loop(time) {
+  const delta = Math.min((time - lastTime) / 1000 || 0, 0.05);
+  lastTime = time;
+
+  if (moving && gameScreen.style.display === "flex") {
+    const speed = 25 * delta;
+
+    if (moving === "up") playerY -= speed;
+    if (moving === "down") playerY += speed;
+    if (moving === "left") playerX -= speed;
+    if (moving === "right") playerX += speed;
+
+    playerX = Math.max(3, Math.min(97, playerX));
+    playerY = Math.max(5, Math.min(95, playerY));
+
+    updatePlayer();
+    saveGame();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
